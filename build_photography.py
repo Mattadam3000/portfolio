@@ -14,6 +14,17 @@ OUT = ROOT / 'photography'
 def esc(value):
     return html.escape(str(value or ''), quote=True)
 
+def photo_alt(photo, project):
+    """Alt text for one photograph: its own alt if set, else the project title
+    with credit, so Google Images can tell what it is and who made it."""
+    own = (photo.get('alt') or '').strip()
+    if own:
+        return own
+    title = (project.get('title') or '').strip()
+    caption = (photo.get('caption') or '').strip()
+    base = f'{title}: {caption}' if caption else title
+    return base if 'Matt Adam' in base else f'{base}, photograph by Matt Adam'
+
 def image_source(src):
     if not isinstance(src, str) or not src:
         raise ValueError('Every published photograph needs an image.')
@@ -49,7 +60,7 @@ def render_all(data=None):
         for i,photo in enumerate(photos):
             src = image_source(photo['image'])
             label = f'<div class="project-label"><span>{esc(p["title"])}</span><span class="description">{esc(photo.get("caption") or p.get("description"))}</span></div>'
-            items.append(f'<div class="photo-slide" role="group" aria-label="Photograph {i+1} of {len(photos)}"><img src="{esc(src)}" alt="{esc(photo.get("alt") or p["title"])}" loading="{"eager" if first and i == 0 else "lazy"}" decoding="async"><div class="caption">{label}</div></div>')
+            items.append(f'<div class="photo-slide" role="group" aria-label="Photograph {i+1} of {len(photos)}"><img src="{esc(src)}" alt="{esc(photo_alt(photo, p))}" loading="{"eager" if first and i == 0 else "lazy"}" decoding="async"><div class="caption">{label}</div></div>')
         return f'<section class="slide" id="{p["slug"]}" data-project="{p["slug"]}" aria-label="{esc(p["title"])}"><div class="collection-track" aria-label="{esc(p["title"])} photographs">{"".join(items)}</div></section>'
     slides = ''.join(collection(p, i == 0) for i,p in enumerate(projects)) or '<section class="slide empty">No photographs on view.</section>'
     values = dict(VERSION=version, TITLE=esc(data['title']), DESCRIPTION=esc(data['description']), CANONICAL='https://mattadam.art/photography/', SLIDES=slides, START='', MODE='portfolio', BACK='', CONTACT_URL=esc(contact), CONTACT_LABEL=esc(data.get('contact_label') or 'Contact'))

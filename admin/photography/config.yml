@@ -46,7 +46,7 @@ collections:
                 widget: image
                 required: false
                 hint: Optional. Uses the first photograph below when left empty. Vertical and horizontal images keep their full frame.
-              - { name: cover_alt, label: Cover image description, widget: string, required: false, hint: 'Describe the image for accessibility. Defaults to the project title.' }
+              - { name: cover_alt, label: Cover image description, widget: string, required: false, hint: 'Describe the image for accessibility. Defaults to the project title + "photograph by Matt Adam".' }
               - name: images
                 label: Project photographs
                 label_singular: Photograph
@@ -57,5 +57,5 @@ collections:
                 hint: Add as many as you need. Drag to reorder. A visible project needs at least one photograph.
                 fields:
                   - { name: image, label: Photograph, widget: image }
-                  - { name: alt, label: Image description, widget: string, required: false, hint: 'Describe the photograph for accessibility. Defaults to the project title.' }
+                  - { name: alt, label: Image description, widget: string, required: false, hint: 'Describe the photograph for accessibility. Defaults to the project title + "photograph by Matt Adam".' }
                   - { name: caption, label: Small bottom caption, widget: text, required: false, hint: 'Optional. Defaults to the project description.' }

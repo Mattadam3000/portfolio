@@ -30,6 +30,7 @@ SPACE_RE = re.compile(r'\s+')
 PERSON_ID = 'https://mattadam.art/#person'
 HOME_ID = 'https://mattadam.art/#website'
 WORK_ID = 'https://mattadam.art/work/#page'
+PHOTO_ID = 'https://mattadam.art/photography/#page'
 
 SAME_AS = [
     'https://www.instagram.com/mattadam___',
@@ -252,6 +253,48 @@ def work_graph(content):
     return {'@context': 'https://schema.org', '@graph': [person, page, work_list]}
 
 
+def photography_graph(content):
+    """ImageGallery of every published photograph, each credited to the same
+    Person entity, so image search can attribute the pictures to him."""
+    import build_photography as bp
+    projects = [p for p in content.get('projects', []) if p.get('published', True)]
+    photos = []
+    for project in projects:
+        for photo in project.get('images', []):
+            src = photo.get('image') or ''
+            url = src if src.startswith('https://') else 'https://mattadam.art' + bp.image_source(src)
+            photos.append({
+                '@type': 'ImageObject',
+                'contentUrl': url,
+                'name': clean_text(project.get('title')),
+                'caption': clean_text(bp.photo_alt(photo, project)),
+                'creator': {'@id': PERSON_ID},
+                'creditText': 'Matt Adam',
+                'copyrightNotice': '© Matt Adam',
+            })
+    person = {
+        '@type': 'Person',
+        '@id': PERSON_ID,
+        'name': 'Matt Adam',
+        'url': 'https://mattadam.art/',
+        'homeLocation': LOS_ANGELES,
+        'workLocation': LOS_ANGELES,
+        'sameAs': SAME_AS,
+    }
+    page = {
+        '@type': 'ImageGallery',
+        '@id': PHOTO_ID,
+        'url': 'https://mattadam.art/photography/',
+        'name': clean_text(content.get('title')) or 'Photography - Matt Adam',
+        'description': clean_text(content.get('description')),
+        'about': {'@id': PERSON_ID},
+        'author': {'@id': PERSON_ID},
+        'isPartOf': {'@id': HOME_ID},
+        'associatedMedia': photos,
+    }
+    return {'@context': 'https://schema.org', '@graph': [person, page]}
+
+
 def script_for(data):
     payload = json.dumps(data, ensure_ascii=False, indent=2)
     # Prevent any future CMS copy from accidentally closing the script element.
@@ -338,11 +381,12 @@ def main():
     try:
         process(P('index.html'), home_graph(home_content), check=check, faq_content=home_content)
         process(P('work', 'index.html'), work_graph(work_content), check=check)
+        process(P('photography', 'index.html'), photography_graph(load_json('photography.json')), check=check)
     except (ValueError, json.JSONDecodeError) as exc:
         sys.exit('structured data validation failed:\n  - ' + str(exc))
 
     mode = '--check OK' if check else 'updated'
-    print(f'structured data {mode}: homepage + /work derive from CMS content')
+    print(f'structured data {mode}: homepage + /work + /photography derive from CMS content')
 
 
 if __name__ == '__main__':

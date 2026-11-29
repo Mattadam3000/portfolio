@@ -16,8 +16,25 @@ def img(src, alt, eager=False):
     return f'<figure class="work-image"><img src="{esc(src)}" alt="{esc(alt)}" loading="{loading}" decoding="async"></figure>'
 
 
-def gallery(images, title, cls='gallery'):
-    return f'<div class="{cls}">' + ''.join(img(s, f'{title}: artwork documentation') for s in images) + '</div>'
+def first_sentence(text):
+    text = ' '.join(str(text or '').split())
+    end = text.find('. ')
+    return text if end == -1 else text[:end + 1]
+
+
+def work_alt(item):
+    """'Party by Matt Adam: An oversized dollar bill and cocaine occupy the street.'
+    Uses the item's own image_alt if set, else the first sentence of its copy."""
+    if item.get('image_alt'):
+        return item['image_alt']
+    name = str(item.get('title') or '').title().replace('&Amp;', '&')
+    detail = first_sentence(item.get('copy'))
+    return f'{name} by Matt Adam: {detail}' if detail else f'{name} by Matt Adam'
+
+
+def gallery(images, item, cls='gallery'):
+    alt = work_alt(item)
+    return f'<div class="{cls}">' + ''.join(img(s, alt) for s in images) + '</div>'
 
 
 def section(s):
@@ -43,11 +60,11 @@ def section(s):
         for i, p in enumerate(s['projects']):
             parts.extend([
                 f'<div class="project reveal"><div class="project-copy"><span class="mono">{i+1:02d}</span><h3>{esc(p["title"])}</h3><p>{esc(p["copy"])}</p></div>',
-                gallery(p.get('images', []), p['title'], 'gallery project-gallery'),
+                gallery(p.get('images', []), p, 'gallery project-gallery'),
                 '</div>'
             ])
     elif s.get('images'):
-        parts.append(gallery(s['images'], s['title']))
+        parts.append(gallery(s['images'], s))
     parts.append('</section>')
     return '\n'.join(parts)
 
