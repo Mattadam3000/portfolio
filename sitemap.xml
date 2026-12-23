@@ -16,4 +16,10 @@
   <url>
     <loc>https://mattadam.art/photography/</loc>
   </url>
+  <url>
+    <loc>https://mattadam.art/films/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
